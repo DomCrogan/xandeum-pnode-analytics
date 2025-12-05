@@ -1,12 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
 
-// Backend API URL
-const API_BASE = 'http://localhost:8000';
+// Backend API URL - uses env variable in production, localhost for dev
+const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:8000';
 
-// ============================================================
+
 // UTILITY FUNCTIONS
-// ============================================================
-
 const formatBytes = (bytes) => {
   if (!bytes || bytes === 0) return '—';
   const k = 1024;
@@ -45,9 +43,7 @@ const timeAgo = (timestamp) => {
 // ============================================================
 // Place xandeum-logo.png in your public folder
 
-// ============================================================
 // COMPONENTS
-// ============================================================
 
 const StatCard = ({ label, value, subtitle, trend }) => (
   <div style={{
@@ -191,9 +187,9 @@ const NodeRow = ({ node, index, isLast }) => (
     <span style={{ 
       fontFamily: 'monospace', 
       fontSize: '14px',
-      color: node.total_bytes ? '#111827' : '#d1d5db',
+      color: (node.file_size || node.total_bytes) ? '#111827' : '#d1d5db',
     }}>
-      {formatBytes(node.total_bytes)}
+      {formatBytes(node.file_size || node.total_bytes)}
     </span>
     <span style={{ 
       fontSize: '13px',
@@ -460,7 +456,7 @@ export default function App() {
               <StatCard
                 label="Network Storage"
                 value={formatBytes(data.summary.total_storage_bytes)}
-                subtitle={`${data.summary.total_pages.toLocaleString()} pages`}
+                subtitle={data.summary.total_pages > 0 ? `${data.summary.total_pages.toLocaleString()} pages` : "Capacity allocated"}
               />
               <StatCard
                 label="Avg CPU"
